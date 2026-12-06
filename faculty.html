@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Faculty | Smart Attendance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark small">SCA</span><b>Smart Attendance</b></div>
+            <nav><a class="active" href="faculty.html">Mark attendance</a><a href="#reportPanel">View attendance</a></nav><button class="btn outline full"
+                id="logoutBtn">Sign out</button>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">FACULTY PORTAL</p>
+                    <h1>Attendance management</h1>
+                </div><span class="role-pill">Faculty</span>
+            </header>
+            <section class="panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>Take attendance</h2>
+                        <p class="muted">Choose a subject, date and period.</p>
+                    </div>
+                </div>
+                <form id="sessionForm" class="form-grid">
+                    <div><label>Subject</label><select id="subjectSelect" required>
+                            <option value="">Loading subjects…</option>
+                        </select></div>
+                    <div><label>Date</label><input id="attendanceDate" type="date" required></div>
+                    <div><label>Period</label><input id="periodNo" type="number" min="1" max="12" value="1" required>
+                    </div><button class="btn secondary" type="submit">Load students</button>
+                </form>
+                <p id="facultyMessage" class="message"></p>
+            </section>
+            <section class="panel" id="attendancePanel" hidden>
+                <div class="section-heading">
+                    <div>
+                        <h2>Student attendance</h2>
+                        <p class="muted">Set each student's status, then save.</p>
+                    </div>
+                    <div class="button-row"><button class="btn outline" id="allPresent" type="button">Mark all
+                            present</button><button class="btn primary" id="saveAttendance" type="button">Save
+                            attendance</button></div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Roll number</th>
+                                <th>Student</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="attendanceRows"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ===== NEW: Attendance report ===== -->
+            <section class="panel" id="reportPanel">
+                <div class="section-heading">
+                    <div>
+                        <h2>View attendance</h2>
+                        <p class="muted">See each student's attendance percentage and the class-by-class history.</p>
+                    </div>
+                </div>
+                <form id="reportForm" class="form-grid">
+                    <div><label>Subject</label><select id="reportSubject" required>
+                            <option value="">Loading subjects…</option>
+                        </select></div>
+                    <div><label>From date (optional)</label><input id="reportFrom" type="date"></div>
+                    <div><label>To date (optional)</label><input id="reportTo" type="date"></div>
+                    <button class="btn secondary" type="submit">View report</button>
+                </form>
+                <p id="reportMessage" class="message"></p>
+
+                <div id="reportResults" hidden>
+                    <div class="stats-grid">
+                        <article class="stat-card"><span>Classes conducted</span><strong id="repSessions">—</strong></article>
+                        <article class="stat-card"><span>Students</span><strong id="repStudents">—</strong></article>
+                        <article class="stat-card"><span>Class average</span><strong id="repAverage">—</strong></article>
+                    </div>
+
+                    <h3 style="margin:24px 0 8px">Student-wise summary</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Roll number</th>
+                                    <th>Student</th>
+                                    <th>Attended</th>
+                                    <th>Conducted</th>
+                                    <th>Percentage</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportRows"></tbody>
+                        </table>
+                    </div>
+
+                    <h3 style="margin:24px 0 8px">Class-by-class history</h3>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Period</th>
+                                    <th>Present</th>
+                                    <th>Absent</th>
+                                    <th>Absentees</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyRows"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/attendance.js"></script>
+    <script src="js/faculty.js"></script>
+</body>
+
+</html>

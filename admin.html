@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Admin | Smart Attendance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        /* ---- Analytics styles (self-contained) ---- */
+        .stats-grid.auto { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+        .filter-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; align-items: end; margin-bottom: 8px; }
+        .filter-bar .button-row { display: flex; gap: 10px; }
+        .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px; margin-top: 20px; }
+        .chart-box { border: 1px solid #e3e9f5; border-radius: 14px; padding: 18px; background: #fff; }
+        .chart-box h3 { margin: 0 0 4px; font-size: 1rem; }
+        .chart-box .muted { margin: 0 0 14px; font-size: .85rem; }
+        .chart-scroll { max-height: 380px; overflow-y: auto; padding-right: 6px; }
+        .bar-row { display: grid; grid-template-columns: 170px 1fr 60px; gap: 10px; align-items: center; margin: 9px 0; font-size: .88rem; }
+        .bar-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .bar-track { position: relative; height: 14px; background: #e8eefc; border-radius: 999px; overflow: visible; }
+        .bar-fill { height: 100%; border-radius: 999px; transition: width .4s; }
+        .bar-threshold { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #1e293b; opacity: .55; }
+        .bar-value { text-align: right; font-weight: 600; }
+        .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .8rem; margin-top: 10px; color: #64748b; }
+        .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+        .col-chart { display: flex; align-items: flex-end; gap: 6px; height: 190px; padding-top: 10px; border-bottom: 1px solid #cbd5e1; overflow-x: auto; }
+        .col-item { flex: 1 0 28px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+        .col-bar { width: 100%; max-width: 34px; border-radius: 6px 6px 0 0; min-height: 2px; }
+        .col-val { font-size: .68rem; color: #475569; margin-bottom: 2px; }
+        .col-labels { display: flex; gap: 6px; overflow-x: auto; }
+        .col-labels span { flex: 1 0 28px; text-align: center; font-size: .68rem; color: #64748b; padding-top: 4px; }
+        .heat td, .heat th { text-align: center; white-space: nowrap; }
+        .heat td:first-child, .heat th:first-child { text-align: left; }
+        .heat .cell { font-weight: 600; border-radius: 6px; }
+        .empty { color: #64748b; text-align: center; padding: 18px; }
+        .hint { font-size: .85rem; color: #64748b; margin: 4px 0 0; }
+    </style>
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark small">SCA</span><b>Smart Attendance</b></div>
+            <nav>
+                <a class="active" href="admin.html">Overview</a>
+                <a href="#analytics">Attendance analytics</a>
+                <a href="#students">Students</a>
+                <a href="#faculty">Faculty</a>
+                <a href="#subjects">Subjects</a>
+            </nav>
+            <button class="btn outline full" id="logoutBtn">Sign out</button>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">ADMINISTRATION</p>
+                    <h1>Admin dashboard</h1>
+                </div><span class="role-pill">Administrator</span>
+            </header>
+
+            <section class="welcome">
+                <div>
+                    <h2>Welcome, Admin</h2>
+                    <p class="muted">Manage academic records and monitor attendance.</p>
+                </div>
+            </section>
+
+            <section class="stats-grid auto">
+                <article class="stat-card"><span>Total students</span><strong id="studentCount">—</strong></article>
+                <article class="stat-card"><span>Total faculty</span><strong id="facultyCount">—</strong></article>
+                <article class="stat-card"><span>Total subjects</span><strong id="subjectCount">—</strong></article>
+                <article class="stat-card"><span>Attendance sessions</span><strong id="sessionCount">—</strong></article>
+            </section>
+
+            <!-- ================= ATTENDANCE ANALYTICS ================= -->
+            <section class="panel" id="analytics">
+                <div class="section-heading">
+                    <div>
+                        <h2>Attendance analytics</h2>
+                        <p class="muted">Visual overview of attendance across subjects and students.</p>
+                    </div>
+                    <button class="btn secondary" id="refreshAdmin" type="button">Refresh data</button>
+                </div>
+
+                <div class="filter-bar">
+                    <div><label>Subject</label><select id="anSubject">
+                            <option value="">All subjects</option>
+                        </select></div>
+                    <div><label>From date</label><input id="anFrom" type="date"></div>
+                    <div><label>To date</label><input id="anTo" type="date"></div>
+                    <div class="button-row">
+                        <button class="btn primary" id="anApply" type="button">Apply</button>
+                        <button class="btn outline" id="anReset" type="button">Reset</button>
+                    </div>
+                </div>
+                <p class="hint">Green = 75% or above, amber = 60–74%, red = below 60%. The dark line marks the 75% requirement.</p>
+
+                <div class="stats-grid auto" style="margin-top:16px">
+                    <article class="stat-card"><span>Overall attendance</span><strong id="anOverall">—</strong></article>
+                    <article class="stat-card"><span>Classes conducted</span><strong id="anSessions">—</strong></article>
+                    <article class="stat-card"><span>Students tracked</span><strong id="anStudents">—</strong></article>
+                    <article class="stat-card"><span>Below 75%</span><strong id="anBelow">—</strong></article>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="chart-box">
+                        <h3>Attendance by subject</h3>
+                        <p class="muted">Average attendance of the whole class in each subject.</p>
+                        <div id="subjectBars"></div>
+                    </div>
+                    <div class="chart-box">
+                        <h3>Daily trend</h3>
+                        <p class="muted">Percentage of students present on each day (last 30 days with classes).</p>
+                        <div id="dailyChart"></div>
+                    </div>
+                    <div class="chart-box" style="grid-column:1/-1">
+                        <h3>Attendance by student</h3>
+                        <p class="muted">Sorted from lowest to highest so students at risk appear first.</p>
+                        <div class="chart-scroll" id="studentBars"></div>
+                    </div>
+                </div>
+
+                <h3 style="margin:26px 0 8px">Student × subject matrix</h3>
+                <div class="table-wrap">
+                    <table class="heat">
+                        <thead id="matrixHead"></thead>
+                        <tbody id="matrixBody">
+                            <tr><td class="empty">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p id="analyticsMessage" class="message"></p>
+            </section>
+
+            <!-- ================= STUDENTS ================= -->
+            <section class="panel" id="students">
+                <div class="section-heading">
+                    <div>
+                        <h2>Add student</h2>
+                        <p class="muted">Creates the login account and the student profile together.</p>
+                    </div>
+                </div>
+                <form id="studentForm" class="form-grid">
+                    <div><label>Full name</label><input id="stuName" required placeholder="Student full name"></div>
+                    <div><label>Email</label><input id="stuEmail" type="email" required placeholder="student@college.edu" autocomplete="off"></div>
+                    <div><label>Temporary password</label><input id="stuPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="new-password"></div>
+                    <div><label>Roll number</label><input id="stuRoll" required placeholder="25485A0503"></div>
+                    <div><label>Class</label><input id="stuClass" required value="CSE-A"></div>
+                    <button class="btn primary" type="submit">Add student</button>
+                </form>
+                <p id="studentMessage" class="message"></p>
+
+                <div class="section-heading" style="margin-top:26px">
+                    <div>
+                        <h2>Student accounts</h2>
+                        <p class="muted">Profiles already registered in the system</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Roll number</th>
+                                <th>Class</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentRows">
+                            <tr><td colspan="4">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= FACULTY ================= -->
+            <section class="panel" id="faculty">
+                <div class="section-heading">
+                    <div>
+                        <h2>Add faculty</h2>
+                        <p class="muted">Creates the login account and the faculty profile together.</p>
+                    </div>
+                </div>
+                <form id="facultyForm" class="form-grid">
+                    <div><label>Full name</label><input id="facName" required placeholder="Faculty full name"></div>
+                    <div><label>Email</label><input id="facEmail" type="email" required placeholder="faculty@college.edu" autocomplete="off"></div>
+                    <div><label>Temporary password</label><input id="facPassword" type="password" required minlength="6" placeholder="Minimum 6 characters" autocomplete="new-password"></div>
+                    <button class="btn primary" type="submit">Add faculty</button>
+                </form>
+                <p id="facultyMessage" class="message"></p>
+
+                <div class="section-heading" style="margin-top:26px">
+                    <div>
+                        <h2>Faculty accounts</h2>
+                        <p class="muted">Faculty registered in the system</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Subjects assigned</th>
+                            </tr>
+                        </thead>
+                        <tbody id="facultyRows">
+                            <tr><td colspan="3">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ================= SUBJECTS ================= -->
+            <section class="panel" id="subjects">
+                <div class="section-heading">
+                    <div>
+                        <h2>Add subject</h2>
+                        <p class="muted">Assign a subject to a faculty member.</p>
+                    </div>
+                </div>
+                <form id="subjectForm" class="form-grid">
+                    <div><label>Subject name</label><input id="subjectName" required placeholder="Database Management Systems"></div>
+                    <div><label>Subject code</label><input id="subjectCode" required placeholder="CS301"></div>
+                    <div><label>Class</label><input id="subjectClass" required value="CSE-A"></div>
+                    <div><label>Faculty</label><select id="facultyId" required>
+                            <option value="">Select faculty</option>
+                        </select></div>
+                    <button class="btn primary" type="submit">Save subject</button>
+                </form>
+                <p id="adminMessage" class="message"></p>
+
+                <div class="section-heading" style="margin-top:26px">
+                    <div>
+                        <h2>All subjects</h2>
+                        <p class="muted">Subjects and the faculty teaching them</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Subject</th>
+                                <th>Class</th>
+                                <th>Faculty</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectRows">
+                            <tr><td colspan="4">Loading…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+
+</html>

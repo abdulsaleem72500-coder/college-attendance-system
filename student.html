@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Student | Smart Attendance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand"><span class="brand-mark small">SCA</span><b>Smart Attendance</b></div>
+            <nav><a class="active" href="student.html">My attendance</a></nav><button class="btn outline full"
+                id="logoutBtn">Sign out</button>
+        </aside>
+        <main class="main-content">
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">STUDENT PORTAL</p>
+                    <h1>My attendance</h1>
+                </div><span class="role-pill">Student</span>
+            </header>
+            <section class="welcome">
+                <div>
+                    <h2 id="studentName">Welcome</h2>
+                    <p class="muted" id="studentMeta">Your subject-wise attendance summary.</p>
+                </div>
+            </section>
+            <section class="stats-grid">
+                <article class="stat-card"><span>Classes attended</span><strong id="presentCount">—</strong></article>
+                <article class="stat-card"><span>Total classes</span><strong id="totalCount">—</strong></article>
+                <article class="stat-card"><span>Overall attendance</span><strong id="overallPercent">—</strong>
+                </article>
+            </section>
+            <section class="panel">
+                <div class="section-heading">
+                    <div>
+                        <h2>Subject-wise attendance</h2>
+                        <p class="muted">Attendance is calculated from saved class sessions.</p>
+                    </div><button class="btn secondary" id="refreshStudent">Refresh</button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Attended</th>
+                                <th>Conducted</th>
+                                <th>Percentage</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectRows">
+                            <tr>
+                                <td colspan="5">Loading…</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/attendance.js"></script>
+    <script src="js/student.js"></script>
+</body>
+
+</html>

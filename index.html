@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart College Attendance | Login</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-page">
+<main class="login-card">
+  <div class="brand-mark">SCA</div>
+  <p class="eyebrow">COLLEGE MANAGEMENT PORTAL</p>
+  <h1>Smart Attendance</h1>
+  <p class="muted">Sign in to manage and view attendance records.</p>
+  <form id="loginForm">
+    <label for="email">Email address</label><input id="email" type="email" required autocomplete="username" placeholder="you@college.edu">
+    <label for="password">Password</label><input id="password" type="password" required autocomplete="current-password" placeholder="Enter password">
+    <button class="btn primary full" type="submit">Sign in</button>
+    <p id="loginMessage" class="message" role="status"></p>
+  </form>
+  <p class="tiny muted">Access is provided by your college administrator.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script><script src="js/auth.js"></script>
+</body></html>
